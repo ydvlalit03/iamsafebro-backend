@@ -1,0 +1,31 @@
+databases:
+  - name: iamsafebro-db
+    plan: free
+    databaseName: iamsafebro
+    user: iamsafebro
+
+services:
+  - type: web
+    name: iamsafebro-api
+    plan: free
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: iamsafebro-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: APP_NAME
+        value: IamSafeBro
+      - key: DEBUG
+        value: "False"
+      - key: CORS_ORIGINS
+        value: '["https://frontend-leadfreak.vercel.app","http://localhost:5173"]'
+      - key: FRONTEND_URL
+        value: https://frontend-leadfreak.vercel.app
+      - key: STORAGE_TYPE
+        value: local
+      - key: LOCAL_STORAGE_PATH
+        value: /app/uploads
