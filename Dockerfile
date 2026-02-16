@@ -19,9 +19,6 @@ COPY . .
 # Create uploads directory
 RUN mkdir -p /app/uploads
 
-# Create uploads directory
-RUN mkdir -p /app/uploads
-
 # Make start script executable
 RUN chmod +x /app/start.sh
 
