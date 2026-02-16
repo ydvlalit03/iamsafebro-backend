@@ -19,11 +19,8 @@ COPY . .
 # Create uploads directory
 RUN mkdir -p /app/uploads
 
-# Make start script executable
-RUN chmod +x /app/start.sh
-
 # Expose port (Render uses $PORT)
 EXPOSE 8000
 
 # Run the application
-CMD ["/app/start.sh"]
+CMD ["python", "entrypoint.py"]
