@@ -1,36 +1,31 @@
 """Entrypoint for Render deployment."""
 import os
-import time
-import subprocess
 import sys
+import subprocess
 
 
-def wait_for_db():
-    """Wait for database to be ready and create tables."""
-    for i in range(10):
-        try:
-            from app.database import engine, Base
-            from sqlalchemy import text
-            with engine.connect() as conn:
-                conn.execute(text("SELECT 1"))
-            # Import all models so they register with Base
-            from app.models import user, deal, payment, milestone, deliverable, message, dispute, review  # noqa
-            Base.metadata.create_all(bind=engine)
-            print("Database tables created/verified.")
-            return True
-        except Exception as e:
-            print(f"DB not ready (attempt {i+1}/10): {e}")
-            time.sleep(3)
-    print("WARNING: Could not connect to database, starting anyway...")
-    return False
+def init_db():
+    """Try to create tables, but don't crash if DB isn't ready."""
+    try:
+        from app.database import engine, Base
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        # Import all models
+        from app.models import user, deal, payment, milestone, deliverable, message, dispute, review  # noqa
+        Base.metadata.create_all(bind=engine)
+        print("Database tables created/verified.")
+    except Exception as e:
+        print(f"WARNING: Could not initialize DB: {e}")
+        print("App will start anyway - DB will be retried on first request.")
 
 
 if __name__ == "__main__":
-    wait_for_db()
+    init_db()
     port = os.environ.get("PORT", "8000")
-    subprocess.run([
+    sys.exit(subprocess.call([
         sys.executable, "-m", "uvicorn",
         "app.main:app",
         "--host", "0.0.0.0",
         "--port", port,
-    ])
+    ]))

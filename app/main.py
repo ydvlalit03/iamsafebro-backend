@@ -11,9 +11,12 @@ from app.api import auth, deals, payments, deliverables, disputes, admin, messag
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Create tables if they don't exist (for development)
-    # In production, use Alembic migrations
-    Base.metadata.create_all(bind=engine)
+    # Startup: Create tables if they don't exist
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Could not create tables on startup: {e}")
     yield
     # Shutdown: cleanup if needed
 
